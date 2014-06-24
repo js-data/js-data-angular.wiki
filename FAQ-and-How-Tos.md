@@ -72,3 +72,20 @@ function findAndInjectChildResources(value, key, parent) {
 ```
 
 Note: if the service you're using is sending back `author` on the `post` instead of `user`, the generic solution above wont work and you may need to one-off that piece.
+
+Another Note: if the service is sending back only part of the child resource (like a "basic - this is all you need in this context" type thing) then you shouldn't be injecting the resource at all because you'll run into issues with caching and you could instead alter the previous solution like so:
+
+```javascript
+// All resources should be defined at this point
+var resourceNames = Object.keys(DS.definitions);
+angular.forEach(resourceNames, function(resourceName) {
+  // get the Resource's Class (if it has one, otherwise, just use Object) and use it to create new instances.
+  var ResourceClass = DS.definitions[resourceName][DS.definitions[resourceName].class] || Object;
+  DS.definitions[resourceName].createInstance = function(attrs) {
+    var instance = new ResourceClass(); // note you have a reference to the resource definition using "this" here, so you could also do: new this[this.class]();
+    return angular.extend(instance, attrs);
+  };
+});
+```
+
+Then you alter the above example to call `createInstance` on the definition rather than injecting the resource into the datastore.
