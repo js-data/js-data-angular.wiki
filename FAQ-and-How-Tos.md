@@ -81,7 +81,8 @@ var resourceNames = Object.keys(DS.definitions);
 angular.forEach(resourceNames, function(resourceName) {
   // get the Resource's Class (if it has one, otherwise, just use Object) and use it to create new instances.
   var ResourceClass = DS.definitions[resourceName][DS.definitions[resourceName].class] || Object;
-  DS.definitions[resourceName].createInstance = function(attrs) {
+  DS.definitions[resourceName].meta = DS.definitions[resourceName].meta || {};
+  DS.definitions[resourceName].meta.createInstance = function(attrs) {
     var instance = new ResourceClass(); // note you have a reference to the resource definition using "this" here, so you could also do: new this[this.class]();
     return angular.extend(instance, attrs);
   };
